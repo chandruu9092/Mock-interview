@@ -1,0 +1,30 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://172.28.0.10:5432/mock_interview}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 5MB
+
+gemini:
+  api-key: ${GEMINI_API_KEY:}
+  model: ${GEMINI_MODEL}
+  base-url: https://generativelanguage.googleapis.com/v1beta
+
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://172.28.0.40,http://172.28.0.30}
+
+jwt:
+  secret: ${JWT_SECRET:change-this-secret-key-to-at-least-32-characters-long}
+  access-expiration-ms: ${JWT_ACCESS_EXPIRATION_MS:900000}
+  refresh-expiration-ms: ${JWT_REFRESH_EXPIRATION_MS:604800000}
