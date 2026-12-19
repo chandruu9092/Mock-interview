@@ -1,6 +1,6 @@
 import { getStoredAuth, refreshAccessToken } from './authApi.js';
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://172.28.0.40/api/interviews';
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://172.28.0.40/service/backend/api/interviews';
 
 async function authFetch(url, options = {}) {
   const auth = getStoredAuth();
@@ -29,8 +29,9 @@ async function parseResponse(response) {
   return payload.data;
 }
 
-export async function createInterviewSession({ skills, jobDescription, experienceLevel, resume }) {
+export async function createInterviewSession({ title, skills, jobDescription, experienceLevel, resume }) {
   const formData = new FormData();
+  formData.append('title', title);
   formData.append('skills', skills);
   formData.append('jobDescription', jobDescription);
   formData.append('experienceLevel', experienceLevel);

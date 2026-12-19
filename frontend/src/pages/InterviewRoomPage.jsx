@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { useParams } from 'react-router-dom';
 import {
   evaluateInterview,
   getChatMessages,
+  getInterviewSession,
   nextQuestion,
   sendChatMessage,
 } from '../api/interviewApi.js';
@@ -11,8 +13,10 @@ import ControlBar from '../components/ControlBar.jsx';
 import ScoreCard from '../components/ScoreCard.jsx';
 import { useInterviewRecorder } from '../hooks/useInterviewRecorder.js';
 
-export default function InterviewRoomPage({ initialSession, onRestart }) {
-  const [session, setSession] = useState(initialSession);
+export default function InterviewRoomPage({ onRestart }) {
+  const { id } = useParams();
+  const [session, setSession] = useState(null);
+  const [loadError, setLoadError] = useState('');
   const [messages, setMessages] = useState([]);
   const [chatOpen, setChatOpen] = useState(true);
   const [cameraOn, setCameraOn] = useState(false);
@@ -25,23 +29,31 @@ export default function InterviewRoomPage({ initialSession, onRestart }) {
   const streamRef = useRef(null);
   const recognitionRef = useRef(null);
 
-  const currentQuestion = session.questions[session.currentQuestionIndex];
-  const isLastQuestion = session.currentQuestionIndex >= session.questions.length - 1;
+  const currentQuestion = session?.questions?.[session.currentQuestionIndex];
+  const isLastQuestion = session ? session.currentQuestionIndex >= session.questions.length - 1 : false;
 
   useEffect(() => {
-    getChatMessages(session.id).then(setMessages).catch(() => {});
-    if (currentQuestion) {
-      speakText(`Question ${currentQuestion.questionOrder}. ${currentQuestion.questionText}`);
-    }
+    getInterviewSession(id)
+      .then((loaded) => {
+        setSession(loaded);
+        const q = loaded.questions[loaded.currentQuestionIndex];
+        if (q) speakText(`Question ${q.questionOrder}. ${q.questionText}`);
+        return getChatMessages(loaded.id).then(setMessages);
+      })
+      .catch((err) => setLoadError(err.message));
     return () => stopCamera();
-  }, [session.id]);
+  }, [id]);
 
   function speakText(text) {
     if (!window.speechSynthesis) return;
     window.speechSynthesis.cancel();
+    window.speechSynthesis.resume();
     const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'en-US';
+    utterance.rate = 0.95;
     utterance.onstart = () => setIsSpeaking(true);
     utterance.onend = () => setIsSpeaking(false);
+    utterance.onerror = () => setIsSpeaking(false);
     window.speechSynthesis.speak(utterance);
   }
 
@@ -127,6 +139,25 @@ export default function InterviewRoomPage({ initialSession, onRestart }) {
     setEvaluation(result);
   }
 
+  if (loadError) {
+    return (
+      <div className="setup-wrapper">
+        <div className="card score-card">
+          <p className="error-text">{loadError}</p>
+          <button className="primary-btn full" onClick={onRestart}>Back to Interviews</button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!session) {
+    return (
+      <div className="setup-wrapper">
+        <p className="subtitle">Loading interview...</p>
+      </div>
+    );
+  }
+
   if (evaluation) {
     return <ScoreCard evaluation={evaluation} recordingUrl={recordingUrl} onRestart={onRestart} />;
   }
@@ -137,7 +168,14 @@ export default function InterviewRoomPage({ initialSession, onRestart }) {
         <div className="progress-bar">
           Question {session.currentQuestionIndex + 1} of {session.questions.length}
         </div>
-        <AiAvatar isSpeaking={isSpeaking} question={currentQuestion} />
+        <AiAvatar
+          isSpeaking={isSpeaking}
+          question={currentQuestion}
+          onSpeak={() =>
+            currentQuestion &&
+            speakText(`Question ${currentQuestion.questionOrder}. ${currentQuestion.questionText}`)
+          }
+        />
         <video
           ref={videoRef}
           autoPlay

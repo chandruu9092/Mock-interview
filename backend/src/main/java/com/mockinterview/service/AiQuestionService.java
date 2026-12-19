@@ -1,22 +1,45 @@
 package com.mockinterview.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.mockinterview.common.ApiException;
 import com.mockinterview.entity.InterviewQuestion;
 import com.mockinterview.entity.QuestionType;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.stream.Collectors;
+import java.util.Map;
 
 @Service
 public class AiQuestionService {
 
-    private final GeminiClient geminiClient;
+    private final RestClient restClient;
 
-    public AiQuestionService(GeminiClient geminiClient) {
-        this.geminiClient = geminiClient;
+    public AiQuestionService(@Value("${ai-service.base-url}") String aiServiceBaseUrl) {
+        this.restClient = RestClient.builder().baseUrl(aiServiceBaseUrl).build();
+    }
+
+    public void dispatchQuestionGeneration(
+            Long sessionId,
+            String skills,
+            String jobDescription,
+            String experienceLevel,
+            String resumeText,
+            String callbackUrl
+    ) {
+        Map<String, Object> body = Map.of(
+                "sessionId", sessionId,
+                "skills", skills,
+                "jobDescription", jobDescription,
+                "experienceLevel", experienceLevel,
+                "resumeText", resumeText == null ? "" : resumeText,
+                "callbackUrl", callbackUrl
+        );
+        postJson("/ai/questions/async", body);
     }
 
     public List<QuestionDraft> generateQuestions(
@@ -25,21 +48,13 @@ public class AiQuestionService {
             String experienceLevel,
             String resumeText
     ) {
-        String prompt = """
-                You are a senior technical interviewer.
-                Generate exactly 20 most commonly asked and high-value interview questions.
-                Candidate skills: %s
-                Experience level: %s
-                Job description: %s
-                Resume summary: %s
-
-                Return ONLY a JSON array of 20 objects with keys:
-                - "question": string
-                - "type": "THEORY", "CODING", or "BEHAVIORAL"
-                Include at least 4 CODING questions and 2 BEHAVIORAL questions.
-                """.formatted(skills, experienceLevel, jobDescription, truncate(resumeText, 2500));
-
-        JsonNode array = geminiClient.generateJson(prompt);
+        Map<String, Object> body = Map.of(
+                "skills", skills,
+                "jobDescription", jobDescription,
+                "experienceLevel", experienceLevel,
+                "resumeText", resumeText == null ? "" : resumeText
+        );
+        JsonNode array = postJson("/ai/questions", body);
         List<QuestionDraft> drafts = new ArrayList<>();
         for (JsonNode node : array) {
             String text = node.path("question").asText("").trim();
@@ -51,48 +66,28 @@ public class AiQuestionService {
     }
 
     public AiReply generateReply(InterviewQuestion question, String userAnswer, String skills) {
-        String prompt = """
-                You are a realistic, friendly technical interviewer conducting a live mock interview.
-                Skills: %s
-                Current question (%s): %s
-                Candidate answer: %s
-
-                Respond concisely (2-3 sentences) like a real interviewer: briefly acknowledge the answer,
-                give one quick hint or follow-up thought, and if the question is CODING include a starter
-                problem snippet or example in "codeSnippet".
-                Return ONLY a JSON object with keys:
-                - "reply": string
-                - "codeSnippet": string or null
-                """.formatted(skills, question.getQuestionType(), question.getQuestionText(), userAnswer);
-
-        JsonNode node = geminiClient.generateJson(prompt);
+        Map<String, Object> body = Map.of(
+                "skills", skills,
+                "questionType", question.getQuestionType().name(),
+                "questionText", question.getQuestionText(),
+                "userAnswer", userAnswer
+        );
+        JsonNode node = postJson("/ai/reply", body);
         String reply = node.path("reply").asText("Thanks for your answer. Let's continue.");
         String snippet = node.path("codeSnippet").isNull() ? null : node.path("codeSnippet").asText(null);
         return new AiReply(reply, snippet);
     }
 
     public EvaluationResult evaluateSession(List<InterviewQuestion> questions) {
-        String transcript = questions.stream()
-                .map(q -> "Q%d (%s): %s\nAnswer: %s".formatted(
-                        q.getQuestionOrder(),
-                        q.getQuestionType(),
-                        q.getQuestionText(),
-                        q.getUserAnswer() == null ? "Not answered" : q.getUserAnswer()))
-                .collect(Collectors.joining("\n\n"));
-
-        String prompt = """
-                You are evaluating a completed developer mock interview.
-                Transcript:
-                %s
-
-                Return ONLY a JSON object with keys:
-                - "overallScore": integer between 0 and 100
-                - "strengths": concise string
-                - "weakAreas": concise string
-                - "summary": concise 2-3 sentence feedback
-                """.formatted(transcript);
-
-        JsonNode node = geminiClient.generateJson(prompt);
+        List<Map<String, Object>> items = questions.stream()
+                .map(q -> Map.<String, Object>of(
+                        "questionOrder", q.getQuestionOrder(),
+                        "questionType", q.getQuestionType().name(),
+                        "questionText", q.getQuestionText(),
+                        "userAnswer", q.getUserAnswer() == null ? "" : q.getUserAnswer()
+                ))
+                .toList();
+        JsonNode node = postJson("/ai/evaluate", Map.of("questions", items));
         int score = Math.max(0, Math.min(100, node.path("overallScore").asInt(0)));
         return new EvaluationResult(
                 score,
@@ -102,19 +97,31 @@ public class AiQuestionService {
         );
     }
 
+    private JsonNode postJson(String uri, Object body) {
+        try {
+            JsonNode response = restClient.post()
+                    .uri(uri)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(body)
+                    .retrieve()
+                    .body(JsonNode.class);
+            if (response == null) {
+                throw ApiException.serviceUnavailable("Empty response from AI service");
+            }
+            return response;
+        } catch (ApiException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            throw ApiException.serviceUnavailable("AI service error: " + ex.getMessage());
+        }
+    }
+
     private QuestionType parseType(String value) {
         try {
             return QuestionType.valueOf(value.trim().toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException ex) {
             return QuestionType.THEORY;
         }
-    }
-
-    private String truncate(String text, int maxLength) {
-        if (text == null || text.length() <= maxLength) {
-            return text == null ? "" : text;
-        }
-        return text.substring(0, maxLength);
     }
 
     public record QuestionDraft(String text, QuestionType type) {

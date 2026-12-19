@@ -1,0 +1,2 @@
+CREATE DATABASE ai_db;
+CREATE DATABASE gateway_db;

@@ -1,4 +1,4 @@
-const AUTH_URL = import.meta.env.VITE_AUTH_BASE_URL || 'http://172.28.0.40/api/auth';
+const AUTH_URL = import.meta.env.VITE_AUTH_BASE_URL || 'https://172.28.0.40/service/backend/api/auth';
 const STORAGE_KEY = 'mock_interview_auth';
 
 export function getStoredAuth() {

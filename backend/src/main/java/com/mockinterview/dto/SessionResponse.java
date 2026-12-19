@@ -7,6 +7,7 @@ import java.util.List;
 
 public record SessionResponse(
         Long id,
+        String title,
         String skills,
         String experienceLevel,
         String status,
@@ -21,6 +22,7 @@ public record SessionResponse(
                 .toList();
         return new SessionResponse(
                 session.getId(),
+                session.getTitle(),
                 session.getSkills(),
                 session.getExperienceLevel(),
                 session.getStatus().name(),

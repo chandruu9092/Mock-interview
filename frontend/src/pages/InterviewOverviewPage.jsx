@@ -59,7 +59,7 @@ export default function InterviewOverviewPage({ notice, onNewInterview, onStartI
             <table className="overview-table">
               <thead>
                 <tr>
-                  <th>#</th>
+                  <th>Title</th>
                   <th>Skills</th>
                   <th>Experience</th>
                   <th>Status</th>
@@ -70,7 +70,7 @@ export default function InterviewOverviewPage({ notice, onNewInterview, onStartI
               <tbody>
                 {sessions.map((item) => (
                   <tr key={item.id}>
-                    <td>{item.id}</td>
+                    <td>{item.title}</td>
                     <td>{item.skills}</td>
                     <td>{item.experienceLevel}</td>
                     <td>

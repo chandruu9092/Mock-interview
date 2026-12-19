@@ -2,6 +2,7 @@ package com.mockinterview.controller;
 
 import com.mockinterview.common.ApiResponse;
 import com.mockinterview.dto.EvaluationResponse;
+import com.mockinterview.dto.QuestionsCallbackRequest;
 import com.mockinterview.dto.SessionResponse;
 import com.mockinterview.service.InterviewService;
 import java.util.List;
@@ -24,13 +25,14 @@ public class InterviewController {
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ApiResponse<SessionResponse> createSession(
+            @RequestParam @NotBlank String title,
             @RequestParam @NotBlank String skills,
             @RequestParam @NotBlank String jobDescription,
             @RequestParam @NotBlank String experienceLevel,
             @RequestPart MultipartFile resume
     ) {
         SessionResponse response =
-                interviewService.createSession(skills, jobDescription, experienceLevel, resume);
+                interviewService.createSession(title, skills, jobDescription, experienceLevel, resume);
         return ApiResponse.ok("Question preparation started", response);
     }
 
@@ -52,5 +54,14 @@ public class InterviewController {
     @PostMapping("/{sessionId}/evaluate")
     public ApiResponse<EvaluationResponse> evaluate(@PathVariable Long sessionId) {
         return ApiResponse.ok(interviewService.evaluateSession(sessionId));
+    }
+
+    @PostMapping("/internal/{sessionId}/questions-callback")
+    public ApiResponse<Void> questionsCallback(
+            @PathVariable Long sessionId,
+            @RequestBody QuestionsCallbackRequest request
+    ) {
+        interviewService.handleQuestionsCallback(sessionId, request);
+        return ApiResponse.ok("Callback processed", null);
     }
 }

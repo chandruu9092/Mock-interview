@@ -3,6 +3,7 @@ import { createInterviewSession } from '../api/interviewApi.js';
 import { EXPERIENCE_LEVELS, SUGGESTED_SKILLS } from '../utils/constants.js';
 
 export default function SetupPage({ onSessionCreated, onViewOverview }) {
+  const [title, setTitle] = useState('');
   const [skills, setSkills] = useState('');
   const [jobDescription, setJobDescription] = useState('');
   const [experienceLevel, setExperienceLevel] = useState(EXPERIENCE_LEVELS[1]);
@@ -26,7 +27,7 @@ export default function SetupPage({ onSessionCreated, onViewOverview }) {
     setError('');
     setLoading(true);
     try {
-      const session = await createInterviewSession({ skills, jobDescription, experienceLevel, resume });
+      const session = await createInterviewSession({ title, skills, jobDescription, experienceLevel, resume });
       onSessionCreated(session);
     } catch (err) {
       setError(err.message);
@@ -40,6 +41,14 @@ export default function SetupPage({ onSessionCreated, onViewOverview }) {
       <form className="card setup-form" onSubmit={handleSubmit}>
         <h1>Mock Interview Organizer</h1>
         <p className="subtitle">Free AI-powered interview with top 20 tailored questions</p>
+
+        <label>Interview Title</label>
+        <input
+          required
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="e.g. Java Backend Developer - Round 1"
+        />
 
         <label>Skills</label>
         <input

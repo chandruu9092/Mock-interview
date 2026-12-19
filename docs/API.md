@@ -1,70 +1,44 @@
 # API Reference
 
-All endpoints return a standard wrapper:
-```json
-{
-  "success": true,
-  "message": "Success",
-  "data": {}
-}
+All frontend and inter-service calls go through the **Service Gateway**:
+```text
+http://172.28.0.40/service/{service_name}/{endpoint}
 ```
+Registered services in `gateway_db.service_routes`: `backend`, `ai`.
 
-Protected routes (`/api/interviews/**`) require:
-```http
-Authorization: Bearer <accessToken>
-```
+---
 
-## Auth Endpoints
+## Gateway Utility Endpoints
+- **GET** `/health` — gateway health check
+- **GET** `/routes` — list registered services and target URLs
 
-### Register
-- **POST** `/api/auth/register` (`application/json`)
-- **Body**: `{ "name": "Jane", "email": "jane@example.com", "password": "secret", "confirmPassword": "secret" }`
-- **Validation**: `password` min 6 chars; `password` must match `confirmPassword`.
-- **Returns**: `accessToken` (15 min), `refreshToken` (7 days), `userId`, `name`, `email`.
+---
 
-### Login
-- **POST** `/api/auth/login` (`application/json`)
-- **Body**: `{ "email": "jane@example.com", "password": "secret" }`
-- **Returns**: `accessToken`, `refreshToken`, `userId`, `name`, `email`.
+## Backend Endpoints (`/service/backend/...`)
+All responses use `{ "success": true, "message": "...", "data": {} }`.
+Protected routes (`/api/interviews/**`) require `Authorization: Bearer <accessToken>`.
 
-### Refresh Token
-- **POST** `/api/auth/refresh` (`application/json`)
-- **Body**: `{ "refreshToken": "<token>" }`
-- **Returns**: Rotated `accessToken` and `refreshToken`.
+### Auth
+- **POST** `/service/backend/api/auth/register` — `{ name, email, password, confirmPassword }`
+- **POST** `/service/backend/api/auth/login` — `{ email, password }`
+- **POST** `/service/backend/api/auth/refresh` — `{ refreshToken }`
+- **POST** `/service/backend/api/auth/logout` — `{ refreshToken }`
 
-### Logout
-- **POST** `/api/auth/logout` (`application/json`)
-- **Body**: `{ "refreshToken": "<token>" }`
-- **Returns**: Deletes the refresh token from PostgreSQL.
+### Interviews
+- **POST** `/service/backend/api/interviews` (`multipart/form-data`: `title`, `skills`, `jobDescription`, `experienceLevel`, `resume`) — async; returns `PENDING` and `"Question preparation started"`.
+- **GET** `/service/backend/api/interviews` — list all sessions ordered newest first.
+- **GET** `/service/backend/api/interviews/{sessionId}` — get session details and 20 questions.
+- **PATCH** `/service/backend/api/interviews/{sessionId}/next` — advance to next question.
+- **POST** `/service/backend/api/interviews/{sessionId}/evaluate` — generate/return score card.
+- **GET** `/service/backend/api/interviews/{sessionId}/chat` — list chat history.
+- **POST** `/service/backend/api/interviews/{sessionId}/chat` — `{ content }` → AI reply + optional `codeSnippet`.
+- **POST** `/service/backend/api/interviews/internal/{sessionId}/questions-callback` — internal callback from `ai-service` (`{ status, questions, errorMessage }`).
 
-## Interview Endpoints
+---
 
-### Create Interview Session (Async)
-- **POST** `/api/interviews` (`multipart/form-data`)
-- **Fields**: `skills`, `jobDescription`, `experienceLevel`, `resume` (PDF, DOCX, or TXT, max 5MB)
-- **Returns**: Created session with status `PENDING` and message `"Question preparation started"`.
-
-### List Interview Sessions
-- **GET** `/api/interviews`
-- **Returns**: All interview sessions ordered newest first (with `PENDING`, `IN_PROCESS`, `SUCCESS`, `FAILED`, or `COMPLETED`).
-
-### Get Interview Session
-- **GET** `/api/interviews/{sessionId}`
-- **Returns**: Session details, status, `errorMessage`, current question index, and all 20 questions.
-
-### Advance to Next Question
-- **PATCH** `/api/interviews/{sessionId}/next`
-- **Returns**: Updated session with incremented `currentQuestionIndex` (or `COMPLETED` after question 20).
-
-### Evaluate Interview
-- **POST** `/api/interviews/{sessionId}/evaluate`
-- **Returns**: `EvaluationResponse` with `overallScore` (0–100), `strengths`, `weakAreas`, and `summary`.
-
-### Get Chat Messages
-- **GET** `/api/interviews/{sessionId}/chat`
-- **Returns**: Ordered list of chat messages (`AI` and `USER`) with optional `codeSnippet`.
-
-### Send Chat Message
-- **POST** `/api/interviews/{sessionId}/chat` (`application/json`)
-- **Body**: `{ "content": "Your answer here" }`
-- **Returns**: AI interviewer reply message (with `codeSnippet` for coding questions when applicable).
+## AI Service Endpoints (`/service/ai/...`)
+- **GET** `/service/ai/health` — AI service health check
+- **POST** `/service/ai/ai/questions` — `{ skills, jobDescription, experienceLevel, resumeText }` → 20 question objects
+- **POST** `/service/ai/ai/questions/async` — `{ sessionId, skills, jobDescription, experienceLevel, resumeText, callbackUrl }` → `202 Accepted`; calls `callbackUrl` on completion or failure
+- **POST** `/service/ai/ai/reply` — `{ skills, questionType, questionText, userAnswer }` → `{ reply, codeSnippet }`
+- **POST** `/service/ai/ai/evaluate` — `{ questions: [...] }` → `{ overallScore, strengths, weakAreas, summary }`

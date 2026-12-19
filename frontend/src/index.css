@@ -449,3 +449,16 @@ input, select, textarea {
 .muted-text {
   color: #64748b;
 }
+
+.question-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.speak-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

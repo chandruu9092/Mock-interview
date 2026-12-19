@@ -21,6 +21,9 @@ public class InterviewSession {
     private Long id;
 
     @Column(nullable = false)
+    private String title;
+
+    @Column(nullable = false)
     private String skills;
 
     @Column(nullable = false, columnDefinition = "TEXT")

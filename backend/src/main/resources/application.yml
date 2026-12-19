@@ -8,17 +8,18 @@ spring:
     password: ${DB_PASSWORD:postgres}
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
     open-in-view: false
+  flyway:
+    enabled: true
   servlet:
     multipart:
       max-file-size: 5MB
       max-request-size: 5MB
 
-gemini:
-  api-key: ${GEMINI_API_KEY:}
-  model: ${GEMINI_MODEL}
-  base-url: https://generativelanguage.googleapis.com/v1beta
+ai-service:
+  base-url: ${AI_SERVICE_URL:http://172.28.0.50:8001/service/ai}
+  callback-base-url: ${BACKEND_CALLBACK_BASE_URL:http://172.28.0.50:8001/service/backend}
 
 app:
   cors:
