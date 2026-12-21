@@ -1,4 +1,4 @@
-# Mock Interview Organizer
+# Dhainwe — Mock Interview Organizer
 
 A free AI-powered mock interview web application for developers using a microservices architecture: React frontend, Nginx reverse proxy, FastAPI Service Gateway (with dynamic DB-backed routing), Spring Boot backend, FastAPI AI Service (Gemini LLM), and separate PostgreSQL databases per service.
 
@@ -39,6 +39,7 @@ A free AI-powered mock interview web application for developers using a microser
 | `DB_PASSWORD` | `postgres` | PostgreSQL password |
 | `GEMINI_API_KEY` | *(required)* | Google Gemini API key (used only by `ai-service`) |
 | `GEMINI_MODEL` | *(required)* | Gemini model name (used only by `ai-service`) |
+| `EDGE_TTS_VOICE` | `en-US-AriaNeural` | Voice name for `edge-tts` (e.g. `en-IN-NeerjaNeural`) |
 | `JWT_SECRET` | *(dev fallback)* | Signing secret (min 32 chars; override for production) |
 | `JWT_ACCESS_EXPIRATION_MS` | `900000` | Access token TTL (15 minutes) |
 | `JWT_REFRESH_EXPIRATION_MS` | `604800000` | Refresh token TTL (7 days) |

@@ -38,6 +38,7 @@ export default function App() {
     <>
       {auth && (
         <div className="user-bar">
+          <span className="brand-name">Dhainwe</span>
           <span>{auth.name}</span>
           <button className="chip" onClick={handleLogout}>Logout</button>
         </div>

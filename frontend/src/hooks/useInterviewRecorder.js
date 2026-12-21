@@ -52,7 +52,6 @@ export function useInterviewRecorder() {
       setIsRecording(true);
     } catch {
       cleanup();
-      alert('Screen or camera permission denied.');
     }
   }
 

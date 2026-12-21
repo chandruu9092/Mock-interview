@@ -42,3 +42,5 @@ Protected routes (`/api/interviews/**`) require `Authorization: Bearer <accessTo
 - **POST** `/service/ai/ai/questions/async` — `{ sessionId, skills, jobDescription, experienceLevel, resumeText, callbackUrl }` → `202 Accepted`; calls `callbackUrl` on completion or failure
 - **POST** `/service/ai/ai/reply` — `{ skills, questionType, questionText, userAnswer }` → `{ reply, codeSnippet }`
 - **POST** `/service/ai/ai/evaluate` — `{ questions: [...] }` → `{ overallScore, strengths, weakAreas, summary }`
+- **POST** `/service/ai/ai/tts` — `{ text }` → `audio/mpeg` (`edge-tts`)
+- **POST** `/service/ai/ai/stt` (`multipart/form-data`: `file`) → `{ text }` (`faster-whisper` `tiny.en`, works in Brave/Chrome/Edge/Firefox)

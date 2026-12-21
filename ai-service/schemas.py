@@ -51,3 +51,7 @@ class EvaluateResponse(BaseModel):
     strengths: str
     weakAreas: str
     summary: str
+
+
+class TtsRequest(BaseModel):
+    text: str

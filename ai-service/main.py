@@ -1,8 +1,10 @@
 import httpx
-from fastapi import BackgroundTasks, Depends, FastAPI
+from fastapi import BackgroundTasks, Depends, FastAPI, File, Response, UploadFile
 from sqlalchemy.orm import Session
 from database import SessionLocal, get_db
 from gemini_client import GEMINI_MODEL, generate_json
+from stt_service import transcribe_audio_bytes
+from tts_service import synthesize_speech
 from models import AiLog
 from schemas import (
     AsyncQuestionsRequest,
@@ -12,6 +14,7 @@ from schemas import (
     QuestionsRequest,
     ReplyRequest,
     ReplyResponse,
+    TtsRequest,
 )
 
 app = FastAPI(title="Mock Interview AI Service")
@@ -76,6 +79,18 @@ async def process_and_callback(req: AsyncQuestionsRequest):
 @app.get("/health")
 def health():
     return {"status": "ok", "service": "ai-service"}
+
+
+@app.post("/ai/tts")
+async def text_to_speech(req: TtsRequest):
+    audio_bytes, media_type = await synthesize_speech(req.text)
+    return Response(content=audio_bytes, media_type=media_type)
+
+
+@app.post("/ai/stt")
+async def speech_to_text(file: UploadFile = File(...)):
+    audio_bytes = await file.read()
+    return {"text": transcribe_audio_bytes(audio_bytes)}
 
 
 @app.post("/ai/questions", response_model=list[QuestionDraft])

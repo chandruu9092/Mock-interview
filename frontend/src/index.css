@@ -6,9 +6,13 @@
 
 body {
   font-family: Inter, system-ui, -apple-system, sans-serif;
-  background: #0f172a;
-  color: #f8fafc;
+  background: #000000;
+  color: #d4d4d8;
   min-height: 100vh;
+}
+
+h1, h2, h3 {
+  color: #f4f4f5;
 }
 
 .setup-wrapper {
@@ -22,8 +26,8 @@ body {
 .card {
   width: 100%;
   max-width: 640px;
-  background: #1e293b;
-  border: 1px solid #334155;
+  background: #1c1c1f;
+  border: 1px solid #323236;
   border-radius: 14px;
   padding: 28px;
 }
@@ -35,13 +39,13 @@ body {
 }
 
 .subtitle {
-  color: #94a3b8;
+  color: #a1a1aa;
   margin-bottom: 8px;
 }
 
 label {
   font-size: 0.9rem;
-  color: #cbd5e1;
+  color: #d4d4d8;
   font-weight: 500;
 }
 
@@ -49,9 +53,9 @@ input, select, textarea {
   width: 100%;
   padding: 10px 12px;
   border-radius: 8px;
-  border: 1px solid #475569;
-  background: #0f172a;
-  color: #f8fafc;
+  border: 1px solid #3f3f46;
+  background: #0a0a0a;
+  color: #e4e4e7;
   font-size: 0.95rem;
 }
 
@@ -62,8 +66,8 @@ input, select, textarea {
 }
 
 .chip {
-  background: #334155;
-  color: #e2e8f0;
+  background: #3f3f46;
+  color: #f4f4f5;
   border: none;
   border-radius: 999px;
   padding: 4px 10px;
@@ -76,8 +80,8 @@ input, select, textarea {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: #3b82f6;
-  color: #ffffff;
+  background: #e4e4e7;
+  color: #09090b;
   border: none;
   border-radius: 10px;
   padding: 10px 18px;
@@ -92,7 +96,7 @@ input, select, textarea {
 }
 
 .primary-btn:disabled {
-  opacity: 0.6;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
@@ -113,6 +117,7 @@ input, select, textarea {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 12px;
   padding: 24px;
 }
 
@@ -120,11 +125,12 @@ input, select, textarea {
   position: absolute;
   top: 20px;
   left: 24px;
-  background: #1e293b;
+  background: #1c1c1f;
+  border: 1px solid #323236;
   padding: 6px 14px;
   border-radius: 999px;
   font-size: 0.9rem;
-  color: #cbd5e1;
+  color: #d4d4d8;
 }
 
 .ai-stage {
@@ -140,24 +146,26 @@ input, select, textarea {
   width: 136px;
   height: 136px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  background: #18181b;
+  border: 1px solid #3f3f46;
+  color: #e4e4e7;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .ai-avatar.speaking {
-  box-shadow: 0 0 0 12px rgba(59, 130, 246, 0.25);
+  box-shadow: 0 0 0 12px rgba(212, 212, 216, 0.14);
 }
 
 .ai-label {
-  color: #94a3b8;
+  color: #a1a1aa;
   font-size: 0.95rem;
 }
 
 .question-card {
-  background: #1e293b;
-  border: 1px solid #334155;
+  background: #1c1c1f;
+  border: 1px solid #323236;
   border-radius: 12px;
   padding: 20px;
 }
@@ -166,12 +174,13 @@ input, select, textarea {
   font-size: 1.2rem;
   margin-top: 8px;
   line-height: 1.45;
+  color: #e4e4e7;
 }
 
 .badge {
   display: inline-block;
-  background: #334155;
-  color: #93c5fd;
+  background: #3f3f46;
+  color: #f4f4f5;
   font-size: 0.75rem;
   font-weight: 700;
   padding: 3px 10px;
@@ -186,7 +195,7 @@ input, select, textarea {
   height: 150px;
   object-fit: cover;
   border-radius: 12px;
-  border: 2px solid #334155;
+  border: 2px solid #262626;
   display: none;
 }
 
@@ -200,10 +209,10 @@ input, select, textarea {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: #1e293b;
+  background: #111111;
   padding: 10px 16px;
   border-radius: 999px;
-  border: 1px solid #334155;
+  border: 1px solid #262626;
 }
 
 .icon-btn {
@@ -211,8 +220,8 @@ input, select, textarea {
   height: 42px;
   border-radius: 50%;
   border: none;
-  background: #334155;
-  color: #f8fafc;
+  background: #3f3f46;
+  color: #f4f4f5;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -220,20 +229,21 @@ input, select, textarea {
 }
 
 .icon-btn.active {
-  background: #3b82f6;
+  background: #e4e4e7;
+  color: #09090b;
 }
 
 .ghost-btn {
   background: transparent;
   border: none;
-  color: #cbd5e1;
+  color: #d4d4d8;
   cursor: pointer;
 }
 
 .chat-drawer {
   width: 380px;
-  background: #1e293b;
-  border-left: 1px solid #334155;
+  background: #1c1c1f;
+  border-left: 1px solid #323236;
   display: flex;
   flex-direction: column;
 }
@@ -243,7 +253,7 @@ input, select, textarea {
   justify-content: space-between;
   align-items: center;
   padding: 16px;
-  border-bottom: 1px solid #334155;
+  border-bottom: 1px solid #262626;
 }
 
 .chat-messages {
@@ -263,18 +273,22 @@ input, select, textarea {
 }
 
 .bubble.ai {
-  background: #0f172a;
+  background: #0a0a0a;
+  border: 1px solid #262626;
+  color: #d4d4d8;
   align-self: flex-start;
 }
 
 .bubble.user {
-  background: #2563eb;
+  background: #27272a;
+  color: #f4f4f5;
   align-self: flex-end;
 }
 
 .code-block {
   margin-top: 8px;
-  background: #020617;
+  background: #000000;
+  border: 1px solid #262626;
   padding: 10px;
   border-radius: 6px;
   overflow-x: auto;
@@ -285,7 +299,7 @@ input, select, textarea {
   display: flex;
   gap: 8px;
   padding: 12px;
-  border-top: 1px solid #334155;
+  border-top: 1px solid #262626;
 }
 
 .score-card {
@@ -296,8 +310,9 @@ input, select, textarea {
 
 .score-circle {
   align-self: center;
-  background: #0f172a;
-  border: 3px solid #3b82f6;
+  background: #0a0a0a;
+  border: 3px solid #d4d4d8;
+  color: #f4f4f5;
   border-radius: 999px;
   padding: 18px 36px;
   font-size: 2rem;
@@ -305,33 +320,34 @@ input, select, textarea {
 }
 
 .score-section h3 {
-  color: #93c5fd;
+  color: #e4e4e7;
   margin-bottom: 4px;
 }
 
 .icon-btn.recording {
   background: #dc2626;
+  color: #ffffff;
 }
 
 .replay-video {
   width: 100%;
   margin-top: 8px;
   border-radius: 10px;
-  border: 1px solid #334155;
-  background: #020617;
+  border: 1px solid #262626;
+  background: #000000;
 }
 
 .download-link {
   display: inline-block;
   margin-top: 8px;
-  color: #60a5fa;
+  color: #d4d4d8;
   font-size: 0.9rem;
-  text-decoration: none;
+  text-decoration: underline;
 }
 
 .auth-switch {
   text-align: center;
-  color: #94a3b8;
+  color: #a1a1aa;
   font-size: 0.9rem;
   margin-top: 4px;
 }
@@ -339,21 +355,32 @@ input, select, textarea {
 .link-btn {
   background: transparent;
   border: none;
-  color: #60a5fa;
+  color: #e4e4e7;
   font-weight: 600;
   cursor: pointer;
+  text-decoration: underline;
 }
 
 .user-bar {
   position: fixed;
-  top: 16px;
-  right: 20px;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 14px 20px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   z-index: 20;
   font-size: 0.9rem;
-  color: #cbd5e1;
+  color: #d4d4d8;
+}
+
+.brand-name {
+  margin-right: auto;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #f4f4f5;
+  letter-spacing: 0.02em;
 }
 
 .overview-wrapper {
@@ -377,9 +404,9 @@ input, select, textarea {
 }
 
 .notice-banner {
-  background: rgba(59, 130, 246, 0.15);
-  border: 1px solid #3b82f6;
-  color: #bfdbfe;
+  background: #18181b;
+  border: 1px solid #3f3f46;
+  color: #e4e4e7;
   padding: 10px 14px;
   border-radius: 8px;
   margin-bottom: 12px;
@@ -400,11 +427,11 @@ input, select, textarea {
 .overview-table td {
   text-align: left;
   padding: 12px;
-  border-bottom: 1px solid #334155;
+  border-bottom: 1px solid #262626;
 }
 
 .overview-table th {
-  color: #94a3b8;
+  color: #a1a1aa;
   font-weight: 600;
 }
 
@@ -417,8 +444,8 @@ input, select, textarea {
 }
 
 .status-pending {
-  background: #334155;
-  color: #e2e8f0;
+  background: #27272a;
+  color: #d4d4d8;
 }
 
 .status-in_process {
@@ -437,8 +464,8 @@ input, select, textarea {
 }
 
 .status-completed {
-  background: rgba(59, 130, 246, 0.2);
-  color: #93c5fd;
+  background: #27272a;
+  color: #e4e4e7;
 }
 
 .primary-btn.small {
@@ -447,7 +474,7 @@ input, select, textarea {
 }
 
 .muted-text {
-  color: #64748b;
+  color: #71717a;
 }
 
 .question-card-top {

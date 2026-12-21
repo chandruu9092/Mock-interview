@@ -25,6 +25,7 @@ services:
       AI_DB_URL: postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-postgres}@172.28.0.10:5432/ai_db
       GEMINI_API_KEY: ${GEMINI_API_KEY}
       GEMINI_MODEL: ${GEMINI_MODEL}
+      EDGE_TTS_VOICE: ${EDGE_TTS_VOICE:-en-US-AriaNeural}
     ports:
       - "8000:8000"
     networks:

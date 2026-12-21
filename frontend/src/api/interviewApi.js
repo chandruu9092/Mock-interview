@@ -1,6 +1,34 @@
 import { getStoredAuth, refreshAccessToken } from './authApi.js';
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://172.28.0.40/service/backend/api/interviews';
+const AI_BASE_URL = import.meta.env.VITE_AI_BASE_URL || 'https://172.28.0.40/service/ai';
+
+export async function fetchSpeechAudio(text) {
+  const response = await fetch(`${AI_BASE_URL}/ai/tts`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text }),
+  });
+  if (!response.ok) {
+    throw new Error('Could not generate AI voice audio');
+  }
+  const blob = await response.blob();
+  return URL.createObjectURL(blob);
+}
+
+export async function transcribeAudio(blob) {
+  const formData = new FormData();
+  formData.append('file', blob, 'answer.webm');
+  const response = await fetch(`${AI_BASE_URL}/ai/stt`, {
+    method: 'POST',
+    body: formData,
+  });
+  if (!response.ok) {
+    throw new Error('Could not transcribe audio');
+  }
+  const data = await response.json();
+  return (data?.text || '').trim();
+}
 
 async function authFetch(url, options = {}) {
   const auth = getStoredAuth();

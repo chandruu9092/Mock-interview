@@ -1,4 +1,4 @@
-import { Camera, CameraOff, Mic, MicOff, MessageSquare, SkipForward, CheckCircle, Disc, Square } from 'lucide-react';
+import { Camera, CameraOff, Mic, MicOff, MessageSquare, CheckCircle, Disc, Square } from 'lucide-react';
 
 export default function ControlBar({
   cameraOn,
@@ -10,7 +10,6 @@ export default function ControlBar({
   onToggleMic,
   onToggleChat,
   onToggleRecord,
-  onNext,
   onFinish,
 }) {
   return (
@@ -31,13 +30,9 @@ export default function ControlBar({
       >
         {isRecording ? <Square size={18} /> : <Disc size={22} />}
       </button>
-      {isLastQuestion ? (
+      {isLastQuestion && (
         <button className="primary-btn" onClick={onFinish}>
           <CheckCircle size={18} /> Finish &amp; Score
-        </button>
-      ) : (
-        <button className="primary-btn" onClick={onNext}>
-          Next Question <SkipForward size={18} />
         </button>
       )}
     </div>

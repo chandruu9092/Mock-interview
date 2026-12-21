@@ -39,7 +39,7 @@ export default function SetupPage({ onSessionCreated, onViewOverview }) {
   return (
     <div className="setup-wrapper">
       <form className="card setup-form" onSubmit={handleSubmit}>
-        <h1>Mock Interview Organizer</h1>
+        <h1>Dhainwe</h1>
         <p className="subtitle">Free AI-powered interview with top 20 tailored questions</p>
 
         <label>Interview Title</label>

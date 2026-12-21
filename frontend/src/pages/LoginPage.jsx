@@ -25,7 +25,7 @@ export default function LoginPage({ onAuthSuccess, onSwitchToRegister }) {
     <div className="setup-wrapper">
       <form className="card setup-form" onSubmit={handleSubmit}>
         <h1>Sign In</h1>
-        <p className="subtitle">Welcome back to Mock Interview Organizer</p>
+        <p className="subtitle">Welcome back to Dhainwe</p>
 
         <label>Email</label>
         <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />

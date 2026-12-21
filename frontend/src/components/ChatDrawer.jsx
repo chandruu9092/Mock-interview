@@ -6,6 +6,14 @@ export default function ChatDrawer({ open, messages, sending, onSend, onClose })
 
   if (!open) return null;
 
+  const visibleMessages = messages.filter((msg) => {
+    if (msg.sender !== 'AI') return true;
+    return (
+      !msg.content.startsWith("Welcome! I'll be your AI interviewer") &&
+      !/^Question\s+\d+:/i.test(msg.content)
+    );
+  });
+
   function handleSubmit(event) {
     event.preventDefault();
     const trimmed = text.trim();
@@ -23,7 +31,7 @@ export default function ChatDrawer({ open, messages, sending, onSend, onClose })
         </button>
       </div>
       <div className="chat-messages">
-        {messages.map((msg) => (
+        {visibleMessages.map((msg) => (
           <div key={msg.id} className={`bubble ${msg.sender === 'AI' ? 'ai' : 'user'}`}>
             <p>{msg.content}</p>
             {msg.codeSnippet && (

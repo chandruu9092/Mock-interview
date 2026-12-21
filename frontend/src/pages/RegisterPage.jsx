@@ -31,7 +31,7 @@ export default function RegisterPage({ onAuthSuccess, onSwitchToLogin }) {
     <div className="setup-wrapper">
       <form className="card setup-form" onSubmit={handleSubmit}>
         <h1>Create Account</h1>
-        <p className="subtitle">Start free AI-powered mock interviews</p>
+        <p className="subtitle">Join Dhainwe — free AI-powered mock interviews</p>
 
         <label>Full Name</label>
         <input required value={name} onChange={(e) => setName(e.target.value)} />
